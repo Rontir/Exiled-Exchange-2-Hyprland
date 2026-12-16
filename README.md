@@ -1,50 +1,58 @@
-# ![Perfect Jewelers Orb](./renderer/public/images/jeweler.png) Exiled Exchange 2
+# Exiled Exchange 2 Hyprland
 
-[![GitHub Downloads (specific asset, latest release)](https://img.shields.io/github/downloads/kvan7/exiled-exchange-2/latest/Exiled-Exchange-2-Setup-1.0.101.exe?style=plastic&link=https%3A%2F%2Ftooomm.github.io%2Fgithub-release-stats%2F%3Fusername%3Dkvan7%26repository%3DExiled-Exchange-2)](https://tooomm.github.io/github-release-stats/?username=kvan7&repository=Exiled-Exchange-2)
-[![GitHub Tag](https://img.shields.io/github/v/tag/kvan7/exiled-exchange-2?style=plastic&label=latest%20version)](https://github.com/Kvan7/Exiled-Exchange-2/releases/latest)
-[![GitHub commits since latest release (branch)](https://img.shields.io/github/commits-since/kvan7/exiled-exchange-2/latest/dev?style=plastic)](https://github.com/Kvan7/Exiled-Exchange-2/commits/dev/)
-[![Translation status](https://translate.codeberg.org/widget/exiled-exchange-2/svg-badge.svg)](https://translate.codeberg.org/engage/exiled-exchange-2/)
+A Path of Exile 2 price check overlay for **Linux with Hyprland**. Hover over an item, press **Ctrl+D** and click the stats you want to compare. The game stays visible behind the panel without full-screen blur.
 
-Path of Exile 2 overlay program for price checking items, among many other loved features.
+**[Download the Linux x86_64 test build](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases/tag/v1.0.101-hyprland.1)** · [Instrukcja po polsku](HYPRLAND.md) · [Report a problem](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/issues)
 
-Fork of [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade).
+This is an unofficial fork of [Kvan7/Exiled-Exchange-2](https://github.com/Kvan7/Exiled-Exchange-2) based on 1.0.101. For the original project, see the [upstream downloads](https://kvan7.github.io/Exiled-Exchange-2/download).
 
-The ONLY official download sites are <https://kvan7.github.io/Exiled-Exchange-2/download> or <https://github.com/Kvan7/Exiled-Exchange-2/releases>, any other locations are not official and may be malicious.
+## Run the AppImage
 
-## Moving from POE1/Awakened PoE Trade
+Use a Hyprland session with Lua IPC and run Path of Exile 2 through XWayland (Wine or Proton). The first test build was verified on Hyprland 0.57.2 at 3840 × 2160. Other Wayland compositors and native Wayland game windows are untested.
 
-1. Download latest release from [releases](https://github.com/Kvan7/exiled-exchange-2/releases)
-2. Run installer
-3. Run Exiled Exchange 2
-4. Launch PoE2 to generate correct files
-5. Quit PoE2 and EE2 after seeing the banner popup that EE2 loaded
-6. Copy `apt-data` from `%APPDATA%\awakened-poe-trade` to `%APPDATA%\exiled-exchange-2` to copy your previous settings
-  - Resulting directory structure should look like this:
-  - `%APPDATA%\exiled-exchange-2\apt-data\`
-    - `config.json`
-7. Edit `config.json` and change the value of "windowTitle": "Path of Exile" to instead be "Path of Exile 2", otherwise it will open only for poe1
-8. Start Exiled Exchange 2 and PoE2
+1. Quit the original overlay to avoid shortcut conflicts.
+2. Download the [AppImage](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases/download/v1.0.101-hyprland.1/Exiled-Exchange-2-Hyprland-1.0.101-x86_64.AppImage) and [SHA256SUMS](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases/download/v1.0.101-hyprland.1/SHA256SUMS) into the same folder.
+3. Open a terminal there and run the following commands. Continue only if the checksum reports `OK`.
 
-## FAQ
+```sh
+sha256sum -c SHA256SUMS
+chmod +x Exiled-Exchange-2-Hyprland-1.0.101-x86_64.AppImage
+./Exiled-Exchange-2-Hyprland-1.0.101-x86_64.AppImage --sandbox
+```
 
-<https://kvan7.github.io/Exiled-Exchange-2/faq>
+The fork stores settings under `~/.config/exiled-exchange-2-hyprland` by default. It registers window rules at runtime without editing your Hyprland files. Get updates from [this fork's releases](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases). The first test build still links to the original project in About.
 
-## Tool showcase
+## Default shortcuts
 
-| Gem                                                | Rare                                                 | Unique                                                   | Currency                                                     |
-| -------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------- | ------------------------------------------------------------ |
-| ![Gem Check](./docs/reference-images/GemCheck.png) | ![Rare Check](./docs/reference-images/RareCheck.png) | ![Unique Check](./docs/reference-images/UniqueCheck.png) | ![Currency Check](./docs/reference-images/CurrencyCheck.png) |
+| Shortcut | Action |
+| --- | --- |
+| Ctrl+D | Open a quick price check. Release Ctrl and click filters immediately. |
+| Ctrl+Alt+D | Open a price check using the pinned search settings. |
+| Esc | Close the panel and return to the game. |
+| Shift+Space | Open the overlay menu and settings. |
 
-### Development
+Both price checks take mouse focus. With the default settings, clicking outside the panel also closes it.
 
-See [DEVELOPING.md](./DEVELOPING.md)
+## Build from source
 
-### Acknowledgments
+Run these commands from the repository root on Linux with Node.js and npm installed.
 
-- [awakened-poe-trade](https://github.com/SnosMe/awakened-poe-trade)
-- [libuiohook](https://github.com/kwhat/libuiohook)
-- [RePoE](https://github.com/brather1ng/RePoE)
-- [poeprices.info](https://www.poeprices.info/)
-- [poe.ninja](https://poe.ninja/)
+```sh
+npm ci --prefix renderer
+npm ci --prefix main
+npm run build --prefix renderer
+npm run build --prefix main
+npm run package --prefix main -- --linux AppImage --publish never
+```
 
-![graph](https://i.imgur.com/MATqhv7.png)
+The AppImage is in `main/dist/`. To install it under `~/Applications` and add a launcher, run `npm run install:hyprland --prefix main`. On first install, the installer imports existing Exiled Exchange 2 preferences if available.
+
+## Troubleshooting
+
+If shortcuts fail, check that the game uses XWayland and that another overlay has not claimed the shortcuts. If a panel is visible but does not accept clicks, include your Hyprland version, display scale, game window mode and the shortcut you pressed in a [bug report](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/issues/new).
+
+## Credits and license
+
+Based on [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) and [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). Thanks to the upstream contributors and to [libuiohook](https://github.com/kwhat/libuiohook), [RePoE](https://github.com/brather1ng/RePoE), [poeprices.info](https://www.poeprices.info/) and [poe.ninja](https://poe.ninja/).
+
+[MIT license](LICENSE)

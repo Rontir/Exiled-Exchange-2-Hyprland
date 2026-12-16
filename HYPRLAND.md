@@ -1,6 +1,6 @@
 # Exiled Exchange 2 na Hyprlandzie
 
-Lokalny fork wersji 1.0.101. Testowany na Hyprlandzie 0.57.2 z oknem
+Nieoficjalny fork wersji 1.0.101. Testowany na Hyprlandzie 0.57.2 z oknem
 Wine pod XWaylandem w rozdzielczości 3840 × 2160. Integracja wymaga
 obsługi Lua przez IPC Hyprlanda. Przy braku obsługi aplikacja wraca
 do standardowego trybu X11.
@@ -8,7 +8,16 @@ do standardowego trybu X11.
 ## Obsługa
 
 Zamknij oficjalną wersję, żeby obie aplikacje nie rejestrowały tych
-samych skrótów. Uruchom **Exiled Exchange 2 Hyprland** z menu aplikacji.
+samych skrótów. Pobierz [AppImage i SHA256SUMS](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases/tag/v1.0.101-hyprland.1)
+do jednego katalogu. Sprawdź sumę poleceniem `sha256sum -c SHA256SUMS`.
+Po wyniku `OK` nadaj plikowi uprawnienia do uruchamiania i uruchom go.
+
+```sh
+chmod +x Exiled-Exchange-2-Hyprland-1.0.101-x86_64.AppImage
+./Exiled-Exchange-2-Hyprland-1.0.101-x86_64.AppImage --sandbox
+```
+
+Jeśli użyłeś instalatora z repozytorium, wybierz **Exiled Exchange 2 Hyprland** z menu aplikacji.
 
 | Domyślny skrót | Działanie |
 | --- | --- |
