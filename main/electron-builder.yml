@@ -6,6 +6,9 @@ npmRebuild: false
 toolsets:
   appimage: 1.0.3
 artifactBuildCompleted: "build/apprun-patch.test.mjs"
+extraResources:
+  - from: "../LICENSE"
+    to: "LICENSE"
 files:
   - "package.json"
   - from: "dist"

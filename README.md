@@ -53,6 +53,8 @@ If shortcuts fail, check that the game uses XWayland and that another overlay ha
 
 ## Credits and license
 
+[Rontir](https://github.com/Rontir) maintains this fork and tested the overlay in Path of Exile 2. OpenAI Codex assisted with the Hyprland integration, debugging and testing.
+
 Based on [Exiled Exchange 2](https://github.com/Kvan7/Exiled-Exchange-2) and [Awakened PoE Trade](https://github.com/SnosMe/awakened-poe-trade). Thanks to the upstream contributors and to [libuiohook](https://github.com/kwhat/libuiohook), [RePoE](https://github.com/brather1ng/RePoE), [poeprices.info](https://www.poeprices.info/) and [poe.ninja](https://poe.ninja/).
 
 [MIT license](LICENSE)
