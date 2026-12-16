@@ -4,6 +4,38 @@ export const appClass = "exiled-exchange-2-hyprland";
 const overlayClass = `^${appClass}$`;
 export const interactiveTitle = "Exiled Exchange 2 Hyprland";
 export const previewTitle = interactiveTitle + " Preview";
+export const priceEvent = `ee2-price-${process.pid}-`;
+
+// X11 shortcut grabs still expose the physical key to games polling the
+// keyboard. Consume modified movement keys before XWayland sees them.
+export function priceBindings(title: string, shortcuts: string[]) {
+  const keys = shortcuts
+    .filter((key) => /^(?:(?:Ctrl|Alt|Shift) \+ )+[WASD]$/.test(key))
+    .map(
+      (key) =>
+        `bind(${luaString(key.toUpperCase())}, ${luaString(priceEvent + key)})`,
+    );
+  // Only remove handles created by this fork, never the user's bindings.
+  return `
+    for _, b in ipairs(ee2_price_bindings or {}) do b:remove() end
+    ee2_price_bindings = {}
+    local function bind(combo, event)
+      local b = hl.bind(combo, function()
+        local w = hl.get_active_window()
+        if not w or not w.xwayland or w.title ~= ${luaString(title)} then
+          return {pass_event=true}
+        end
+        -- Leave the key usable even if the overlay was killed.
+        local owner = io.open("/proc/${process.pid}/stat", "r")
+        if not owner then return {pass_event=true} end
+        owner:close()
+        return hl.dispatch(hl.dsp.event(event))
+      end, {description="Exiled Exchange 2 price check"})
+      table.insert(ee2_price_bindings, b)
+    end
+    ${keys.join("\n")}
+  `;
+}
 
 // Scope both rules to this fork. A preview must not take focus from Wine,
 // even on a desktop configured to focus windows under the pointer.

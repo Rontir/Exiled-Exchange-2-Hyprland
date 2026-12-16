@@ -62,6 +62,13 @@ export class Shortcuts {
   ) {
     this.areaTracker = new WidgetAreaTracker(server, overlay);
     this.clipboard = new HostClipboard(logger, !!input.hyprland);
+    if (input.hyprland) {
+      input.hyprland.onPriceCheck = (shortcut) => {
+        if (!this.poeWindow.isActive) return;
+        const entry = this.priceChecks.find((e) => e.shortcut === shortcut);
+        if (entry) this.copyItem(entry, false);
+      };
+    }
 
     this.poeWindow.on("active-change", (isActive) => {
       if (this.input.hyprland && !this.overlay.isInteractable) {
@@ -171,7 +178,18 @@ export class Shortcuts {
     );
   }
 
+  private get priceChecks() {
+    return this.actions.filter(
+      ({ action }) =>
+        action.type === "copy-item" && action.target === "price-check",
+    );
+  }
+
   private register() {
+    this.input.hyprland?.setPriceBindings(
+      this.poeWindow.title,
+      this.priceChecks.map((entry) => entry.shortcut),
+    );
     for (const entry of this.actions) {
       const isOk = globalShortcut.register(
         shortcutToElectron(entry.shortcut),
@@ -255,7 +273,7 @@ export class Shortcuts {
     }
   }
 
-  private async copyItem(entry: ShortcutAction) {
+  private async copyItem(entry: ShortcutAction, grabbedByElectron = true) {
     const { action } = entry;
     if (action.type !== "copy-item") return;
     const { hyprland } = this.input;
@@ -274,7 +292,11 @@ export class Shortcuts {
       // copying the same item twice in a row.
       setTimeout(() => {
         if (this.poeWindow.isActive && this.clipboard.isPolling) {
-          this.input.send(["Ctrl+C"], entry.shortcut);
+          // A compositor binding never pressed the movement key in X11.
+          this.input.send(
+            ["Ctrl+C"],
+            grabbedByElectron ? entry.shortcut : undefined,
+          );
         }
       }, 32);
     } else {
@@ -310,6 +332,7 @@ export class Shortcuts {
   }
 
   private unregister() {
+    this.input.hyprland?.setPriceBindings("", []);
     globalShortcut.unregisterAll();
   }
 }

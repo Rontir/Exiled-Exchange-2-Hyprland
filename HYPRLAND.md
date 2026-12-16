@@ -59,6 +59,15 @@ ją ponownie. Automatyczne aktualizacje z oficjalnych wydań są wyłączone.
 3. Naciśnij Esc. Powtórz próbę po drugiej stronie ekranu i z Ctrl+Alt+D.
 4. Przełącz pulpit przy otwartej wycenie. Panel powinien zniknąć,
    a po powrocie do gry skróty powinny znów działać.
+5. Przy sterowaniu WASD sprawdź w bezpiecznym miejscu, czy samo D
+   przesuwa postać w prawo. Ctrl+D i Ctrl+Alt+D nie powinny jej ruszać,
+   nawet po przytrzymaniu skrótu lub gdy pod kursorem nie ma przedmiotu.
+   W oknie nagród Ritual sprawdź, czy po wycenie nadal widzisz ofertę.
+
+Gdy gra jest aktywna, polecenie `hyprctl binds` powinno pokazać wpisy
+`Exiled Exchange 2 price check` dla domyślnych skrótów. Hyprland
+przechwytuje kombinacje z klawiszami WASD przed przekazaniem ich do
+XWaylanda. Po zmianie aktywnego okna aplikacja usuwa te wpisy.
 
 Jeśli panel jest widoczny, ale nie reaguje, sprawdź w `hyprctl clients`,
 czy okno klasy `exiled-exchange-2-hyprland` ma `focusHistoryID: 0`

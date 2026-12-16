@@ -1,10 +1,17 @@
 import { createConnection } from "node:net";
 import { join } from "node:path";
 import { createInterface } from "node:readline";
-import { screen, type Point } from "electron";
+import { app, screen, type Point } from "electron";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "../windowing/GameWindow";
-import { focusOverlay, gameInput, type GameKey, overlayRule } from "./commands";
+import {
+  focusOverlay,
+  gameInput,
+  type GameKey,
+  overlayRule,
+  priceBindings,
+  priceEvent,
+} from "./commands";
 
 const { XDG_RUNTIME_DIR, HYPRLAND_INSTANCE_SIGNATURE } = process.env;
 const socketDir =
@@ -49,6 +56,8 @@ interface ActiveWindow {
 
 export class Hyprland {
   private focusTimer?: NodeJS.Timeout;
+  private bindings = "";
+  onPriceCheck?: (shortcut: string) => void;
   onActiveWindow?: (appClass: string, title: string) => void;
 
   private constructor(private logger: Logger) {}
@@ -64,12 +73,20 @@ export class Hyprland {
       return;
     }
     const hyprland = new Hyprland(logger);
+    app.once("before-quit", () => {
+      hyprland.setPriceBindings("", []);
+    });
     const events = createConnection(join(socketDir, ".socket2.sock"));
     const lines = createInterface({ input: events });
     lines.on("error", () => {
       logger.write("warn [Hyprland] Lost event socket.");
     });
     lines.on("line", (line) => {
+      if (line.startsWith("custom>>" + priceEvent)) {
+        hyprland.onPriceCheck?.(
+          line.slice("custom>>".length + priceEvent.length),
+        );
+      }
       if (line.startsWith("activewindow>>")) {
         const client = line.slice("activewindow>>".length);
         const comma = client.indexOf(",");
@@ -81,13 +98,22 @@ export class Hyprland {
         }
       }
       if (line === "configreloaded>>") {
-        evaluate(overlayRule).catch(() => {
+        evaluate(overlayRule + hyprland.bindings).catch(() => {
           logger.write("error [Hyprland] Failed to reapply overlay rule.");
         });
       }
     });
     logger.write("info [Hyprland] XWayland overlay and game input ready.");
     return hyprland;
+  }
+
+  setPriceBindings(title: string, shortcuts: string[]) {
+    this.bindings = priceBindings(title, shortcuts);
+    evaluate(this.bindings).catch(() => {
+      this.logger.write(
+        "warn [Hyprland] Price shortcut interception failed. Using X11 shortcuts.",
+      );
+    });
   }
 
   cancelPanelFocus() {
