@@ -24,7 +24,9 @@ export class AppUpdater {
   }
 
   constructor(private server: ServerEvents) {
-    setInterval(this.check, 16 * 60 * 60 * 1000);
+    if (process.platform !== "linux") {
+      setInterval(this.check, 16 * 60 * 60 * 1000);
+    }
 
     this.server.onEventAnyClient("CLIENT->MAIN::user-action", ({ action }) => {
       if (action === "check-for-update") {
@@ -35,7 +37,9 @@ export class AppUpdater {
     });
 
     // https://www.electron.build/configuration/nsis.html#portable
-    autoUpdater.autoDownload = !process.env.PORTABLE_EXECUTABLE_DIR;
+    // Upstream AppImages would replace this fork with the stock build.
+    autoUpdater.autoDownload =
+      process.platform !== "linux" && !process.env.PORTABLE_EXECUTABLE_DIR;
 
     if (!autoUpdater.autoDownload || process.platform === "darwin") {
       this.noAutoUpdatesReason = "not-supported";
@@ -67,6 +71,7 @@ export class AppUpdater {
   }
 
   checkAtStartup() {
+    if (process.platform === "linux") return;
     if (!this._checkedAtStartup) {
       this._checkedAtStartup = true;
       this.check();

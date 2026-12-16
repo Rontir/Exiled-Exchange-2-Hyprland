@@ -22,7 +22,10 @@ export class HostClipboard {
     return this.pollPromise != null;
   }
 
-  constructor(private logger: Logger) {}
+  constructor(
+    private logger: Logger,
+    private hyprland = false,
+  ) {}
 
   updateOptions(restoreClipboard: boolean) {
     this.shouldRestore = restoreClipboard;
@@ -34,19 +37,15 @@ export class HostClipboard {
       return await this.pollPromise;
     }
 
-    let textBefore = clipboard.readText();
-    if (isPoeItem(textBefore)) {
-      textBefore = "";
-      if (process.platform !== "linux") {
-        clipboard.writeText("");
-      } else {
-        // workaround KDE's "Prevent empty clipboard" feature
-        // see https://github.com/SnosMe/awakened-poe-trade/issues/1790#issuecomment-4062830614 (please don't comment on, add issue in EE2 if discussion is requested)
-        clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
-      }
-    } else if (process.platform === "linux") {
-      // workaround bug in Proton 10+ https://github.com/SnosMe/awakened-poe-trade/issues/1846 (please don't comment on, add issue in EE2 if discussion is requested)
-      clipboard.writeText(`__EE2_FORCE_EMPTY_${Date.now()}`);
+    const saved = clipboard.readText();
+    const textBefore = !this.hyprland && isPoeItem(saved) ? "" : saved;
+    const marker = `__EE2_FORCE_EMPTY_${Date.now()}`;
+    if (process.platform === "linux") {
+      // Proton 10+ and clipboard managers can ignore a repeated value or
+      // an empty selection (awakened-poe-trade #1790 and #1846).
+      clipboard.writeText(marker);
+    } else if (isPoeItem(saved)) {
+      clipboard.writeText("");
     }
 
     this.pollPromise = new Promise((resolve, reject) => {
@@ -61,10 +60,10 @@ export class HostClipboard {
           resolve(textAfter);
         } else {
           this.elapsed += POLL_DELAY;
-          if (this.elapsed < POLL_LIMIT) {
+          if (this.elapsed < (this.hyprland ? 1200 : POLL_LIMIT)) {
             setTimeout(poll, POLL_DELAY);
           } else {
-            if (this.shouldRestore) {
+            if (this.hyprland ? textAfter === marker : this.shouldRestore) {
               clipboard.writeText(textBefore);
             }
             this.pollPromise = undefined;

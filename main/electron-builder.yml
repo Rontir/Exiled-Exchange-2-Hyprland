@@ -1,6 +1,7 @@
 publish:
   - "github"
-productName: "Exiled Exchange 2"
+productName: "Exiled Exchange 2 Hyprland"
+appId: "io.github.exiled-exchange-2-hyprland"
 npmRebuild: false
 toolsets:
   appimage: 1.0.3
@@ -22,6 +23,8 @@ win:
     - "nsis"
     - "portable"
 linux:
+  category: "Utility"
+  syncDesktopName: true
   target:
     - "AppImage"
 mac:
@@ -32,5 +35,6 @@ mac:
   identity: null
   x64ArchFiles: "*"
 appImage:
+  artifactName: "Exiled-Exchange-2-Hyprland-${version}-${arch}.${ext}"
   executableArgs:
     - "--sandbox"

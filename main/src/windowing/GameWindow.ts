@@ -6,6 +6,7 @@ export interface GameWindow {
   on: (event: "active-change", listener: (isActive: boolean) => void) => this;
 }
 export class GameWindow extends EventEmitter {
+  title = "";
   private _isActive = false;
   private _isTracking = false;
 
@@ -32,6 +33,7 @@ export class GameWindow extends EventEmitter {
 
   attach(window: BrowserWindow | undefined, title: string) {
     if (!this._isTracking) {
+      this.title = title;
       OverlayController.events.on("focus", () => {
         this.isActive = true;
       });

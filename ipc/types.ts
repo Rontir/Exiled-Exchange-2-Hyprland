@@ -188,6 +188,7 @@ type IpcItemText = Event<
     item?: unknown;
     position: { x: number; y: number };
     focusOverlay: boolean;
+    advancedCheck?: boolean;
   }
 >;
 

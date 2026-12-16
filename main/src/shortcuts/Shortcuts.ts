@@ -8,6 +8,8 @@ import {
 import { typeInChat, stashSearch } from "./text-box";
 import { WidgetAreaTracker } from "../windowing/WidgetAreaTracker";
 import { HostClipboard } from "./HostClipboard";
+import { GameInput } from "./GameInput";
+import type { Hyprland } from "../hyprland/Hyprland";
 import { OcrWorker } from "../vision/link-main";
 import type { ShortcutAction } from "../../../ipc/types";
 import type { Logger } from "../RemoteLogger";
@@ -34,6 +36,7 @@ export class Shortcuts {
     poeWindow: GameWindow,
     gameConfig: GameConfig,
     server: ServerEvents,
+    hyprland?: Hyprland,
   ) {
     const ocrWorker = await OcrWorker.create();
     const shortcuts = new Shortcuts(
@@ -43,6 +46,7 @@ export class Shortcuts {
       gameConfig,
       server,
       ocrWorker,
+      new GameInput(poeWindow, hyprland),
     );
     return shortcuts;
   }
@@ -54,11 +58,15 @@ export class Shortcuts {
     private gameConfig: GameConfig,
     private server: ServerEvents,
     private ocrWorker: OcrWorker,
+    private input: GameInput,
   ) {
     this.areaTracker = new WidgetAreaTracker(server, overlay);
-    this.clipboard = new HostClipboard(logger);
+    this.clipboard = new HostClipboard(logger, !!input.hyprland);
 
     this.poeWindow.on("active-change", (isActive) => {
+      if (this.input.hyprland && !this.overlay.isInteractable) {
+        this.areaTracker.removeListeners();
+      }
       process.nextTick(() => {
         if (isActive === this.poeWindow.isActive) {
           if (isActive) {
@@ -72,7 +80,7 @@ export class Shortcuts {
 
     this.server.onEventAnyClient("CLIENT->MAIN::user-action", (e) => {
       if (e.action === "stash-search") {
-        stashSearch(e.text, this.clipboard, this.overlay);
+        stashSearch(e.text, this.clipboard, this.overlay, this.input);
       }
     });
 
@@ -95,9 +103,9 @@ export class Shortcuts {
 
       if (!isStashArea(e, this.poeWindow)) {
         if (e.rotation > 0) {
-          uIOhook.keyTap(UiohookKey.ArrowRight);
+          this.input.send(["ArrowRight"]);
         } else if (e.rotation < 0) {
-          uIOhook.keyTap(UiohookKey.ArrowLeft);
+          this.input.send(["ArrowLeft"]);
         }
       }
     });
@@ -174,62 +182,36 @@ export class Shortcuts {
             );
           }
 
-          if (entry.keepModKeys) {
-            const nonModKey = entry.shortcut
-              .split(" + ")
-              .filter((key) => !isModKey(key))[0];
-            uIOhook.keyToggle(UiohookKey[nonModKey as UiohookKeyT], "up");
-          } else {
-            entry.shortcut
-              .split(" + ")
-              .reverse()
-              .forEach((key) => {
-                uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "up");
-              });
+          if (!this.input.hyprland) {
+            releaseShortcut(entry);
           }
 
           if (entry.action.type === "toggle-overlay") {
             this.areaTracker.removeListeners();
             this.overlay.toggleActiveState();
           } else if (entry.action.type === "paste-in-chat") {
-            typeInChat(entry.action.text, entry.action.send, this.clipboard);
+            typeInChat(
+              entry.action.text,
+              entry.action.send,
+              this.clipboard,
+              this.input,
+              entry.shortcut,
+            );
           } else if (entry.action.type === "trigger-event") {
             this.server.sendEventTo("broadcast", {
               name: "MAIN->CLIENT::widget-action",
               payload: { target: entry.action.target },
             });
           } else if (entry.action.type === "stash-search") {
-            stashSearch(entry.action.text, this.clipboard, this.overlay);
-          } else if (entry.action.type === "copy-item") {
-            const { action } = entry;
-
-            const pressPosition = screen.getCursorScreenPoint();
-
-            this.clipboard
-              .readItemText()
-              .then((clipboard) => {
-                this.areaTracker.removeListeners();
-                this.server.sendEventTo("last-active", {
-                  name: "MAIN->CLIENT::item-text",
-                  payload: {
-                    target: action.target,
-                    clipboard,
-                    position: pressPosition,
-                    focusOverlay: Boolean(action.focusOverlay),
-                  },
-                });
-                if (action.focusOverlay && this.overlay.wasUsedRecently) {
-                  this.overlay.assertOverlayActive();
-                }
-              })
-              .catch(() => {});
-
-            pressKeysToCopyItemText(
-              entry.keepModKeys
-                ? entry.shortcut.split(" + ").filter((key) => isModKey(key))
-                : undefined,
-              this.gameConfig.showModsKey,
+            stashSearch(
+              entry.action.text,
+              this.clipboard,
+              this.overlay,
+              this.input,
+              entry.shortcut,
             );
+          } else if (entry.action.type === "copy-item") {
+            this.copyItem(entry);
           } else if (
             entry.action.type === "ocr-text" &&
             entry.action.target === "heist-gems"
@@ -273,8 +255,71 @@ export class Shortcuts {
     }
   }
 
+  private async copyItem(entry: ShortcutAction) {
+    const { action } = entry;
+    if (action.type !== "copy-item") return;
+    const { hyprland } = this.input;
+    const position = hyprland
+      ? await hyprland.cursorPosition(this.poeWindow)
+      : screen.getCursorScreenPoint();
+    if (
+      !position ||
+      (hyprland && (!this.poeWindow.isActive || this.clipboard.isPolling))
+    )
+      return;
+
+    const item = this.clipboard.readItemText();
+    if (hyprland) {
+      // Give Wine time to observe the new clipboard owner, even when
+      // copying the same item twice in a row.
+      setTimeout(() => {
+        if (this.poeWindow.isActive && this.clipboard.isPolling) {
+          this.input.send(["Ctrl+C"], entry.shortcut);
+        }
+      }, 32);
+    } else {
+      pressKeysToCopyItemText(
+        entry.keepModKeys
+          ? entry.shortcut.split(" + ").filter((key) => isModKey(key))
+          : undefined,
+        this.gameConfig.showModsKey,
+      );
+    }
+
+    const clipboard = await item.catch(() => undefined);
+    if (!clipboard || (hyprland && !this.poeWindow.isActive)) return;
+    this.areaTracker.removeListeners();
+    // On XWayland the game can receive the first click before the hover
+    // tracker takes focus. Open both price checks with input enabled.
+    const focusOverlay =
+      Boolean(action.focusOverlay) ||
+      (Boolean(hyprland) && action.target === "price-check");
+    this.server.sendEventTo("last-active", {
+      name: "MAIN->CLIENT::item-text",
+      payload: {
+        target: action.target,
+        clipboard,
+        position,
+        focusOverlay,
+        advancedCheck: Boolean(action.focusOverlay),
+      },
+    });
+    if (focusOverlay && this.overlay.wasUsedRecently) {
+      this.overlay.assertOverlayActive();
+    }
+  }
+
   private unregister() {
     globalShortcut.unregisterAll();
+  }
+}
+
+function releaseShortcut(entry: ShortcutAction) {
+  const keys = entry.shortcut.split(" + ").reverse();
+  for (const key of keys) {
+    if (!entry.keepModKeys || !isModKey(key)) {
+      uIOhook.keyToggle(UiohookKey[key as UiohookKeyT], "up");
+    }
   }
 }
 

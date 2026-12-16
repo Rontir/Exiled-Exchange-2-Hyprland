@@ -2,11 +2,12 @@
   <transition
     enter-active-class="animate__animated animate__fadeIn"
     leave-active-class="animate__animated animate__backOutDown"
+    @after-leave="emit('visibility', false)"
   >
     <div :class="$style.widget" v-if="show">
       <div :class="$style.box">
         <div class="px-4 py-2">
-          <div class="text-base">Exiled Exchange 2</div>
+          <div class="text-base">Exiled Exchange 2 Hyprland</div>
           <p>{{ t("app_is_ready") }}</p>
         </div>
       </div>
@@ -22,10 +23,12 @@ import { AppConfig } from "@/web/Config";
 
 const { t } = useI18n();
 
+const emit = defineEmits<{ (event: "visibility", visible: boolean): void }>();
 const show = shallowRef(false);
 
 Host.onEvent("MAIN->OVERLAY::overlay-attached", () => {
   if (!show.value && AppConfig().showAttachNotification) {
+    emit("visibility", true);
     show.value = true;
     setTimeout(() => {
       show.value = false;

@@ -16,6 +16,11 @@ import { GameLogWatcher } from "./host-files/GameLogWatcher";
 import { HttpProxy } from "./proxy";
 import { installExtension, VUEJS_DEVTOOLS } from "electron-devtools-installer";
 import { FileWriter } from "./host-files/FileWriter";
+import { Hyprland, isHyprland } from "./hyprland/Hyprland";
+
+if (isHyprland) {
+  app.commandLine.appendSwitch("ozone-platform", "x11");
+}
 
 if (!app.requestSingleInstanceLock()) {
   app.exit();
@@ -91,7 +96,13 @@ let tray: AppTray;
 
     setTimeout(
       async () => {
-        const overlay = new OverlayWindow(eventPipe, logger, poeWindow);
+        const hyprland = await Hyprland.connect(logger);
+        const overlay = new OverlayWindow(
+          eventPipe,
+          logger,
+          poeWindow,
+          hyprland,
+        );
         // eslint-disable-next-line no-new
         new OverlayVisibility(eventPipe, overlay, gameConfig);
         const shortcuts = await Shortcuts.create(
@@ -100,6 +111,7 @@ let tray: AppTray;
           poeWindow,
           gameConfig,
           eventPipe,
+          hyprland,
         );
         eventPipe.onEventAnyClient(
           "CLIENT->MAIN::update-host-config",

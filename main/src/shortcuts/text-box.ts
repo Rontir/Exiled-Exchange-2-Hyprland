@@ -1,5 +1,5 @@
-import { uIOhook, UiohookKey as Key } from "uiohook-napi";
-import process from "process";
+import type { GameKey } from "../hyprland/commands";
+import type { GameInput } from "./GameInput";
 import type { HostClipboard } from "./HostClipboard";
 import type { OverlayWindow } from "../windowing/OverlayWindow";
 
@@ -17,40 +17,43 @@ export function typeInChat(
   text: string,
   send: boolean,
   clipboard: HostClipboard,
+  input: GameInput,
+  shortcut: string,
 ) {
   clipboard.restoreShortly((clipboard) => {
-    const modifiers = process.platform === "darwin" ? [Key.Meta] : [Key.Ctrl];
+    const keys: GameKey[] = [];
 
     if (text.startsWith(PLACEHOLDER_LAST)) {
       text = text.slice(`${PLACEHOLDER_LAST} `.length);
       clipboard.writeText(text);
-      uIOhook.keyTap(Key.Enter, modifiers);
+      keys.push("Ctrl+Enter");
     } else if (text.endsWith(PLACEHOLDER_LAST)) {
       text = text.slice(0, -PLACEHOLDER_LAST.length);
       clipboard.writeText(text);
-      uIOhook.keyTap(Key.Enter, modifiers);
-      uIOhook.keyTap(Key.Home);
+      keys.push("Ctrl+Enter");
+      keys.push("Home");
       // press twice to focus input when using controller
-      uIOhook.keyTap(Key.Home);
-      uIOhook.keyTap(Key.Delete);
+      keys.push("Home");
+      keys.push("Delete");
     } else {
       clipboard.writeText(text);
-      uIOhook.keyTap(Key.Enter);
+      keys.push("Enter");
       if (!AUTO_CLEAR.includes(text[0])) {
-        uIOhook.keyTap(Key.A, modifiers);
+        keys.push("Ctrl+A");
       }
     }
 
-    uIOhook.keyTap(Key.V, modifiers);
+    keys.push("Ctrl+V");
 
     if (send) {
-      uIOhook.keyTap(Key.Enter);
+      keys.push("Enter");
       // restore the last chat
-      uIOhook.keyTap(Key.Enter);
-      uIOhook.keyTap(Key.ArrowUp);
-      uIOhook.keyTap(Key.ArrowUp);
-      uIOhook.keyTap(Key.Escape);
+      keys.push("Enter");
+      keys.push("ArrowUp");
+      keys.push("ArrowUp");
+      keys.push("Escape");
     }
+    input.send(keys, shortcut);
   });
 }
 
@@ -58,15 +61,12 @@ export function stashSearch(
   text: string,
   clipboard: HostClipboard,
   overlay: OverlayWindow,
+  input: GameInput,
+  shortcut?: string,
 ) {
   clipboard.restoreShortly((clipboard) => {
     overlay.assertGameActive();
     clipboard.writeText(text);
-    uIOhook.keyTap(Key.F, [Key.Ctrl]);
-
-    uIOhook.keyTap(Key.V, [
-      process.platform === "darwin" ? Key.Meta : Key.Ctrl,
-    ]);
-    uIOhook.keyTap(Key.Enter);
+    input.send(["Ctrl+F", "Ctrl+V", "Enter"], shortcut);
   });
 }

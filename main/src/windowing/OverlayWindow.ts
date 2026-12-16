@@ -7,11 +7,14 @@ import {
 import type { ServerEvents } from "../server";
 import type { Logger } from "../RemoteLogger";
 import type { GameWindow } from "./GameWindow";
+import type { Hyprland } from "../hyprland/Hyprland";
+import { HyprlandOverlay } from "../hyprland/HyprlandOverlay";
 
 export class OverlayWindow {
   public isInteractable = false;
   public wasUsedRecently = true;
   private window?: BrowserWindow;
+  private hyprland?: HyprlandOverlay;
   private overlayKey: string = "Shift + Space";
   private isOverlayKeyUsed = false;
   private shouldShowOverlay = true;
@@ -21,6 +24,7 @@ export class OverlayWindow {
     private server: ServerEvents,
     private logger: Logger,
     private poeWindow: GameWindow,
+    hyprland?: Hyprland,
   ) {
     this.server.onEventAnyClient(
       "OVERLAY->MAIN::focus-game",
@@ -43,6 +47,11 @@ export class OverlayWindow {
     this.window = new BrowserWindow({
       icon: path.join(__dirname, process.env.STATIC!, "icon.png"),
       ...OVERLAY_WINDOW_OPTS,
+      ...(hyprland && {
+        skipTaskbar: true,
+        alwaysOnTop: true,
+        hasShadow: false,
+      }),
       width: 800,
       height: 600,
       webPreferences: {
@@ -51,6 +60,15 @@ export class OverlayWindow {
         spellcheck: false,
       },
     });
+
+    if (hyprland) {
+      this.hyprland = new HyprlandOverlay(
+        this.window,
+        hyprland,
+        poeWindow,
+        this.assertGameActive,
+      );
+    }
 
     this.window.setMenu(
       Menu.buildFromTemplate([
@@ -92,12 +110,16 @@ export class OverlayWindow {
   }
 
   assertOverlayActive = () => {
+    if (!this.window || (this.hyprland && !this.poeWindow.isActive)) return;
     if (!this.isInteractable) {
       this.isInteractable = true;
 
-      this.onOverlayActive();
-
-      OverlayController.activateOverlay();
+      if (this.hyprland) {
+        this.hyprland.show(true);
+      } else {
+        this.onOverlayActive();
+        OverlayController.activateOverlay();
+      }
       this.poeWindow.isActive = false;
     }
   };
@@ -105,6 +127,13 @@ export class OverlayWindow {
   assertGameActive = () => {
     if (this.isInteractable) {
       this.isInteractable = false;
+      if (this.hyprland) {
+        // Unmapping returns focus to the previous client. Wait for the
+        // actual game focus event before registering its shortcuts again.
+        this.hyprland.hide();
+        this.handlePoeWindowActiveChange(this.poeWindow.isActive);
+        return;
+      }
       OverlayController.focusTarget();
       this.poeWindow.isActive = true;
 
@@ -127,7 +156,7 @@ export class OverlayWindow {
     hideOverlayOnBlur: boolean,
   ) {
     this.overlayKey = overlayKey;
-    this.poeWindow.attach(this.window, windowTitle);
+    this.poeWindow.attach(this.hyprland ? undefined : this.window, windowTitle);
     this.hideOverlayOnBlur = hideOverlayOnBlur;
   }
 
@@ -206,6 +235,17 @@ export class OverlayWindow {
   };
 
   private syncWindowVisibility() {
+    if (this.hyprland) {
+      if (
+        this.isInteractable ||
+        (this.shouldShowOverlay && this.poeWindow.isActive)
+      ) {
+        this.hyprland.show(this.isInteractable);
+      } else {
+        this.hyprland.hide();
+      }
+      return;
+    }
     if (!this.window || !this.hideOverlayOnBlur) return;
 
     if (

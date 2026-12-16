@@ -291,7 +291,7 @@ export default defineComponent({
       closeBrowser();
       wm.show(props.config.wmId);
       checkPosition.value = e.position;
-      advancedCheck.value = e.focusOverlay;
+      advancedCheck.value = e.advancedCheck ?? e.focusOverlay;
       performance.mark("price-check-start-handling-item");
       item.value = handleItemPaste({
         clipboard: e.clipboard,

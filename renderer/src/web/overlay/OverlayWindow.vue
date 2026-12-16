@@ -29,7 +29,7 @@
         right: 0;
       "
       >{{ logs }}</pre>
-    <loading-animation />
+    <loading-animation @visibility="showAttachNotification = $event" />
     <div
       v-if="showEditingNotification"
       class="widget-default-style mx-auto mt-6 bg-blue-600 p-6 text-center text-base"
@@ -93,6 +93,7 @@ export default defineComponent({
     const active = shallowRef(!Host.isElectron);
     const gameFocused = shallowRef(false);
     const hideUI = shallowRef(false);
+    const showAttachNotification = shallowRef(false);
     const showEditingNotification = shallowRef(false);
 
     watch(active, (active) => {
@@ -274,6 +275,7 @@ export default defineComponent({
     const isOverlayVisible = computed(() => {
       if (!Host.isElectron) return true;
       if (active.value) return true;
+      if (showAttachNotification.value) return true;
       if (showEditingNotification.value) return true;
       if (AppConfig().logKeys) return true;
 
@@ -391,6 +393,7 @@ export default defineComponent({
 
     return {
       t,
+      showAttachNotification,
       poePanelWidth,
       overlayBackground,
       widgets: computed(() => AppConfig().widgets),
