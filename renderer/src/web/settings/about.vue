@@ -7,13 +7,13 @@
       <div class="flex gap-2">
         <a
           class="border-b"
-          href="https://github.com/Kvan7/exiled-exchange-2/releases"
+          href="https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases"
           target="_blank"
           >{{ t("app.release_notes") }}</a
         >
         <a
           class="border-b"
-          href="https://github.com/Kvan7/exiled-exchange-2/issues"
+          href="https://github.com/Rontir/Exiled-Exchange-2-Hyprland/issues"
           target="_blank"
           >{{ t("app.report_bug") }}</a
         >
@@ -29,12 +29,12 @@
       </button>
     </div>
     <div class="mt-auto py-8 text-center">
-      <p>
-        {{ t("app.contact_me") }} <br /><span
-          class="select-all font-sans text-gray-500"
-          >&lt;@340233612064718851&gt;</span
-        >
-      </p>
+      <a
+        class="border-b"
+        href="https://github.com/Kvan7/Exiled-Exchange-2"
+        target="_blank"
+        >Kvan7 / Exiled Exchange 2</a
+      >
       <ul class="flex gap-4">
         <li>
           <img class="inline rounded" src="/images/dc_reddit.png" />
@@ -73,7 +73,7 @@ function checkForUpdates() {
 }
 
 function openDownloadPage() {
-  window.open("https://github.com/Kvan7/exiled-exchange-2/releases");
+  window.open("https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases");
 }
 
 function quitAndInstall() {

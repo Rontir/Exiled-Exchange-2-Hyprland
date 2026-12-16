@@ -20,7 +20,7 @@
   },
   "repository": {
     "type": "git",
-    "url": "https://github.com/Kvan7/exiled-exchange-2.git"
+    "url": "https://github.com/Rontir/Exiled-Exchange-2-Hyprland.git"
   },
   "main": "dist/main.js",
   "dependencies": {
