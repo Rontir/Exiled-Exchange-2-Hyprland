@@ -8,13 +8,13 @@ do standardowego trybu X11.
 ## Obsługa
 
 Zamknij oficjalną wersję, żeby obie aplikacje nie rejestrowały tych
-samych skrótów. Pobierz [AppImage i SHA256SUMS](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases/tag/v1.0.101-hyprland.1)
+samych skrótów. Pobierz [AppImage i SHA256SUMS](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases/tag/v1.0.101-hyprland.2)
 do jednego katalogu. Sprawdź sumę poleceniem `sha256sum -c SHA256SUMS`.
 Po wyniku `OK` nadaj plikowi uprawnienia do uruchamiania i uruchom go.
 
 ```sh
-chmod +x Exiled-Exchange-2-Hyprland-1.0.101-x86_64.AppImage
-./Exiled-Exchange-2-Hyprland-1.0.101-x86_64.AppImage --sandbox
+chmod +x Exiled-Exchange-2-Hyprland-1.0.101-hyprland.2-x86_64.AppImage
+./Exiled-Exchange-2-Hyprland-1.0.101-hyprland.2-x86_64.AppImage --sandbox
 ```
 
 Jeśli użyłeś instalatora z repozytorium, wybierz **Exiled Exchange 2 Hyprland** z menu aplikacji.
@@ -25,6 +25,10 @@ Jeśli użyłeś instalatora z repozytorium, wybierz **Exiled Exchange 2 Hyprlan
 | Ctrl+Alt+D | Wycena z ustawieniami wyszukiwania dla trybu przypiętego. |
 | Esc | Zamknięcie panelu i powrót do gry. |
 | Shift+Spacja | Menu nakładki i ustawienia. |
+
+Od wydania `hyprland.2` możesz wyceniać nagrody w oknie Ritual bez
+przesuwania postaci w prawo. Hyprland przechwytuje Ctrl+D i Ctrl+Alt+D,
+a samo D nadal służy do ruchu.
 
 Oba tryby wyceny od razu przejmują mysz. Po otwarciu panelu możesz
 zmienić kilka filtrów bez przytrzymywania klawiszy. Domyślnie kliknięcie
