@@ -1,6 +1,6 @@
 # Exiled Exchange 2 na Hyprlandzie
 
-Nieoficjalny fork wersji 1.0.101. Testowany na Hyprlandzie 0.57.2 z oknem
+Nieoficjalny fork wersji 1.0.104. Testowany na Hyprlandzie 0.57.2 z oknem
 Wine pod XWaylandem w rozdzielczości 3840 × 2160. Integracja wymaga
 obsługi Lua przez IPC Hyprlanda. Przy braku obsługi aplikacja wraca
 do standardowego trybu X11.
@@ -8,13 +8,13 @@ do standardowego trybu X11.
 ## Obsługa
 
 Zamknij oficjalną wersję, żeby obie aplikacje nie rejestrowały tych
-samych skrótów. Pobierz [AppImage i SHA256SUMS](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases/tag/v1.0.101-hyprland.2)
+samych skrótów. Pobierz [AppImage i SHA256SUMS](https://github.com/Rontir/Exiled-Exchange-2-Hyprland/releases/tag/v1.0.104-hyprland.1)
 do jednego katalogu. Sprawdź sumę poleceniem `sha256sum -c SHA256SUMS`.
 Po wyniku `OK` nadaj plikowi uprawnienia do uruchamiania i uruchom go.
 
 ```sh
-chmod +x Exiled-Exchange-2-Hyprland-1.0.101-hyprland.2-x86_64.AppImage
-./Exiled-Exchange-2-Hyprland-1.0.101-hyprland.2-x86_64.AppImage --sandbox
+chmod +x Exiled-Exchange-2-Hyprland-1.0.104-hyprland.1-x86_64.AppImage
+./Exiled-Exchange-2-Hyprland-1.0.104-hyprland.1-x86_64.AppImage --sandbox
 ```
 
 Jeśli użyłeś instalatora z repozytorium, wybierz **Exiled Exchange 2 Hyprland** z menu aplikacji.
@@ -26,7 +26,7 @@ Jeśli użyłeś instalatora z repozytorium, wybierz **Exiled Exchange 2 Hyprlan
 | Esc | Zamknięcie panelu i powrót do gry. |
 | Shift+Spacja | Menu nakładki i ustawienia. |
 
-Od wydania `hyprland.2` możesz wyceniać nagrody w oknie Ritual bez
+Możesz wyceniać nagrody w oknie Ritual bez
 przesuwania postaci w prawo. Hyprland przechwytuje Ctrl+D i Ctrl+Alt+D,
 a samo D nadal służy do ruchu.
 
